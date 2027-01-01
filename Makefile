@@ -5,7 +5,7 @@ export DOCKER_GID
 
 RUN := docker compose run --rm dev
 
-.PHONY: image build test lint e2e package eval clean destroy
+.PHONY: image build test lint e2e package clean destroy
 
 image:
 	docker compose build
@@ -27,13 +27,6 @@ package: image
 	mkdir pack
 	$(RUN) npm pack --pack-destination pack
 	$(RUN) sh scripts/check-package.sh pack
-
-# host network: LM Studio listens on localhost
-eval: build
-	docker run --rm --network host --user $(DOCKER_UID):$(DOCKER_GID) \
-		--label local.repo=non7top/opencode-plugin-command-gate --label local.purpose=eval --label local.lifecycle=disposable \
-		-e MODEL -e BASE_URL -e API_KEY -e TEMPERATURE -e THINKING -e DELAY_MS -v $(CURDIR):/app:ro -v $(CURDIR)/eval/results:/app/eval/results \
-		opencode-plugin-command-gate-dev node /app/eval/run.mjs
 
 clean:
 	rm -rf dist pack
