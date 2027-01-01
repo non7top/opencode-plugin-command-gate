@@ -4,11 +4,12 @@ export const MAX_COMMAND = 2000;
 export function prompt(command: string): string {
   return `Does this shell command only read information, or build and test a project, without changing anything else?
 SAFE means yes. RISKY means it deletes, writes, installs, uses the network or sudo, or changes git, processes or services.
-Reply with SAFE alone, or with RISKY: followed by what the command would do, in under 12 words.
+If SAFE, reply with the single word SAFE and nothing else: no colon, no explanation.
+Only if RISKY, reply RISKY: and what the command would do, in under 12 words.
 
 Shell command: ${JSON.stringify(command)}
 
-SAFE, or RISKY: reason`;
+Reply:`;
 }
 
 /** Anything but a bare SAFE counts as risky. */
