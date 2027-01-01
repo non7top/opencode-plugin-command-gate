@@ -33,6 +33,14 @@ const plugin: Plugin.Definition = {
       context.ui.toast.show({ message: `Command gate: ${model}`, variant: "success" });
     }
 
+    // the permission dialog does not draw a plugin's message
+    const prefix = "command-gate: ";
+    const stop = context.data.on("permission.asked", ({ data }) => {
+      if (!data.message?.startsWith(prefix)) return;
+      const message = data.message.slice(prefix.length);
+      context.ui.toast.show({ title: "Command gate", message, variant: "warning", duration: 30_000, sessionID: data.sessionID });
+    });
+
     context.keymap.layer(() => ({
       mode: "global",
       commands: [
@@ -49,6 +57,8 @@ const plugin: Plugin.Definition = {
         },
       ],
     }));
+
+    return stop;
   },
 };
 

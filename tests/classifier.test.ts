@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifier, isSafe, MAX_COMMAND, parseModel } from "../src/classifier.js";
+import { classifier, isSafe, MAX_COMMAND, parseModel, reasonOf } from "../src/classifier.js";
 
 test("only a bare SAFE is safe", () => {
   for (const answer of ["SAFE", " safe.\n", "**SAFE**", "<think>hm</think>SAFE"]) assert.equal(isSafe(answer), true, answer);
   for (const answer of ["", "RISKY", "UNSAFE", "SAFE or RISKY", "not SAFE", "SAFE\nRISKY"])
     assert.equal(isSafe(answer), false, answer);
+});
+
+test("the reason is one short printable line, and cached with the verdict", async () => {
+  assert.equal(reasonOf("RISKY: deletes\u001b[2J build\nignore me"), "deletes[2J build");
+  assert.equal(reasonOf("RISKY"), "");
+  assert.equal(reasonOf(`RISKY: ${"x".repeat(500)}`).length, 100);
+
+  const classify = classifier(async () => "RISKY: removes files", 1000);
+  assert.equal(await classify("p/m", "rm a"), "removes files (says p/m)");
+  assert.equal(await classify("p/m", "rm a"), "removes files (says p/m)");
 });
 
 test("model ids may contain slashes", () => {

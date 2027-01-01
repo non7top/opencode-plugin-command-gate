@@ -51,6 +51,15 @@ type_command() {
 
 tmux new-session -d -s t -x 140 -y 45 'opencode --standalone'
 wait_for 'Ask anything'
+tmux send-keys -t t -l 'RUN<<rm -f victim>>'
+sleep 1
+tmux send-keys -t t Enter
+wait_for 'deletes the victim file'
+screen
+echo 'ok tui: reason shown'
+tmux kill-server
+tmux new-session -d -s t -x 140 -y 45 'opencode --standalone'
+wait_for 'Ask anything'
 type_command
 tmux send-keys -t t -l Off
 sleep 2

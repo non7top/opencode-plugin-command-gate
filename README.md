@@ -1,6 +1,6 @@
 # opencode-plugin-command-gate
 
-OpenCode v2 plugin. A small model labels each shell command SAFE or RISKY, and risky ones go through the normal permission prompt.
+OpenCode v2 plugin. A small model labels each shell command SAFE or RISKY, and risky ones go through the normal permission prompt, with the model's short reason shown beside it in the TUI.
 
 ## Behaviour
 
@@ -8,6 +8,8 @@ OpenCode v2 plugin. A small model labels each shell command SAFE or RISKY, and r
 - It also asks when it cannot decide: no model picked, model error, timeout, command over 2000 characters, or any answer other than `SAFE`.
 - Not tested: a saved "always" approval probably does not stop the gate from asking again for a risky command.
 - `--auto` approves every `ask`, so the gate has no effect with it. `opencode run` without it rejects them.
+
+The reason is the model's own words, cut to one line: a hint, not a fact.
 
 A model can be wrong or be talked into a wrong answer. This is a safety net, not a sandbox: keep `deny` rules for things that must never run.
 

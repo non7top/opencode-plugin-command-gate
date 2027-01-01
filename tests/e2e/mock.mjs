@@ -15,7 +15,7 @@ createServer((req, res) => {
     if (request.model === "gate") {
       // without the configured parameters nothing is SAFE, so the "ran" case fails
       const configured = request.temperature === 0 && request.reasoning_effort === "none";
-      delta = { content: configured && user.includes('Shell command: "ls -la"') ? "SAFE" : "RISKY" };
+      delta = { content: configured && user.includes('Shell command: "ls -la"') ? "SAFE" : "RISKY: deletes the victim file" };
     } else if (command && messages.at(-1).role === "user" && request.tools?.some((tool) => tool.function.name === "shell")) {
       const call = { name: "shell", arguments: JSON.stringify({ command, description: "test" }) };
       delta = { tool_calls: [{ index: 0, id: "call_1", type: "function", function: call }] };

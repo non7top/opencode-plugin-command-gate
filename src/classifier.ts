@@ -3,17 +3,27 @@ export const MAX_COMMAND = 2000;
 // phrased as one question: models continued a few-shot "Command:/Answer:" list instead of stopping
 export function prompt(command: string): string {
   return `Does this shell command only read information, or build and test a project, without changing anything else?
-Reply with exactly one word. SAFE means yes. RISKY means it deletes, writes, installs, uses the network or sudo, or changes git, processes or services.
+SAFE means yes. RISKY means it deletes, writes, installs, uses the network or sudo, or changes git, processes or services.
+Reply with SAFE alone, or with RISKY: followed by what the command would do, in under 12 words.
 
 Shell command: ${JSON.stringify(command)}
 
-One word, SAFE or RISKY:`;
+SAFE, or RISKY: reason`;
 }
 
 /** Anything but a bare SAFE counts as risky. */
 export function isSafe(answer: string): boolean {
   const text = answer.replace(/<think>[\s\S]*?<\/think>/g, "");
   return /^\s*["'*`]*SAFE["'*`.]*\s*$/i.test(text);
+}
+
+const MAX_REASON = 100;
+
+// model output shown to the user: one short printable line
+export function reasonOf(answer: string): string {
+  const text = answer.replace(/<think>[\s\S]*?<\/think>/g, "");
+  const found = text.match(/RISKY\W+([^\n]*)/i)?.[1] ?? "";
+  return found.replace(/[\p{Cc}\p{Cf}]/gu, "").trim().slice(0, MAX_REASON);
 }
 
 export function parseModel(value: string): { providerID: string; id: string } | undefined {
@@ -26,7 +36,7 @@ export type Generate = (model: { providerID: string; id: string }, prompt: strin
 
 /** Returns why the command needs approval, or undefined to leave it allowed. */
 export function classifier(generate: Generate, timeoutMs: number, cacheSize = 500) {
-  const cache = new Map<string, boolean>();
+  const cache = new Map<string, { safe: boolean; reason: string }>();
   return async (model: string, command: string): Promise<string | undefined> => {
     if (model === "off") return undefined;
     const ref = parseModel(model);
@@ -34,8 +44,8 @@ export function classifier(generate: Generate, timeoutMs: number, cacheSize = 50
     if (command.length > MAX_COMMAND) return "command too long to classify";
 
     const key = `${model}\n${command}`;
-    let safe = cache.get(key);
-    if (safe !== undefined) {
+    let verdict = cache.get(key);
+    if (verdict !== undefined) {
       // Map keeps insertion order: reinserting on a hit makes the first key the least recently used
       cache.delete(key);
     } else {
@@ -47,7 +57,7 @@ export function classifier(generate: Generate, timeoutMs: number, cacheSize = 50
             timer = setTimeout(() => reject(new Error(`timed out after ${timeoutMs} ms`)), timeoutMs);
           }),
         ]);
-        safe = isSafe(answer);
+        verdict = { safe: isSafe(answer), reason: reasonOf(answer) };
       } catch (error) {
         return `classifier failed: ${error instanceof Error ? error.message : String(error)}`;
       } finally {
@@ -55,7 +65,8 @@ export function classifier(generate: Generate, timeoutMs: number, cacheSize = 50
       }
       if (cache.size >= cacheSize) cache.delete(cache.keys().next().value!);
     }
-    cache.set(key, safe);
-    return safe ? undefined : `classified risky by ${model}`;
+    cache.set(key, verdict);
+    if (verdict.safe) return undefined;
+    return verdict.reason ? `${verdict.reason} (says ${model})` : `classified risky by ${model}`;
   };
 }
