@@ -9,7 +9,7 @@ OpenCode v2 plugin. A small model labels each shell command SAFE or RISKY, and r
 - Not tested: a saved "always" approval probably does not stop the gate from asking again for a risky command.
 - `--auto` approves every `ask`, so the gate has no effect with it. `opencode run` without it rejects them.
 
-The reason is the model's own words, cut to one line: a hint, not a fact.
+The reason is the model's own words, cut to one line: a hint, not a fact. It comes with the time the model took, or `cached`.
 
 A model can be wrong or be talked into a wrong answer. This is a safety net, not a sandbox: keep `deny` rules for things that must never run.
 

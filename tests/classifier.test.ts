@@ -14,8 +14,8 @@ test("the reason is one short printable line, and cached with the verdict", asyn
   assert.equal(reasonOf(`RISKY: ${"x".repeat(500)}`).length, 100);
 
   const classify = classifier(async () => "RISKY: removes files", 1000);
-  assert.equal(await classify("p/m", "rm a"), "removes files (says p/m)");
-  assert.equal(await classify("p/m", "rm a"), "removes files (says p/m)");
+  assert.match((await classify("p/m", "rm a")) ?? "", /^removes files \(says p\/m, \d+\.\d s\)$/);
+  assert.equal(await classify("p/m", "rm a"), "removes files (says p/m, cached)");
 });
 
 test("model ids may contain slashes", () => {

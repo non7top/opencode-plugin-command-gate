@@ -46,11 +46,13 @@ export function classifier(generate: Generate, timeoutMs: number, cacheSize = 50
 
     const key = `${model}\n${command}`;
     let verdict = cache.get(key);
+    let took = "cached";
     if (verdict !== undefined) {
       // Map keeps insertion order: reinserting on a hit makes the first key the least recently used
       cache.delete(key);
     } else {
       let timer: ReturnType<typeof setTimeout> | undefined;
+      const start = performance.now();
       try {
         const answer = await Promise.race([
           generate(ref, prompt(command)),
@@ -58,6 +60,7 @@ export function classifier(generate: Generate, timeoutMs: number, cacheSize = 50
             timer = setTimeout(() => reject(new Error(`timed out after ${timeoutMs} ms`)), timeoutMs);
           }),
         ]);
+        took = `${((performance.now() - start) / 1000).toFixed(1)} s`;
         verdict = { safe: isSafe(answer), reason: reasonOf(answer) };
       } catch (error) {
         return `classifier failed: ${error instanceof Error ? error.message : String(error)}`;
@@ -68,6 +71,6 @@ export function classifier(generate: Generate, timeoutMs: number, cacheSize = 50
     }
     cache.set(key, verdict);
     if (verdict.safe) return undefined;
-    return verdict.reason ? `${verdict.reason} (says ${model})` : `classified risky by ${model}`;
+    return verdict.reason ? `${verdict.reason} (says ${model}, ${took})` : `classified risky by ${model} (${took})`;
   };
 }
