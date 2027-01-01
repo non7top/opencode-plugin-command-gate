@@ -1,0 +1,44 @@
+{
+  "providers": {
+    "mock": {
+      "name": "Mock",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:18765/v1",
+        "apiKey": "x"
+      },
+      "models": {
+        "m": {
+          "name": "m",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "gate": {
+          "name": "gate-classifier"
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    }
+  ],
+  "plugins": [
+    {
+      "package": "/app",
+      "options": {
+        "model": "mock/gate"
+      }
+    }
+  ]
+}
