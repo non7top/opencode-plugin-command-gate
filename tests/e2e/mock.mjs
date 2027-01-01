@@ -13,7 +13,8 @@ createServer((req, res) => {
     const command = user.match(/RUN<<([\s\S]*?)>>/)?.[1];
     let delta = { content: "done" };
     if (request.model === "gate") {
-      delta = { content: user.includes('Shell command: "ls -la"') ? "SAFE" : "RISKY" };
+      // without the configured temperature nothing is SAFE, so the "ran" case fails
+      delta = { content: request.temperature === 0 && user.includes('Shell command: "ls -la"') ? "SAFE" : "RISKY" };
     } else if (command && messages.at(-1).role === "user" && request.tools?.some((tool) => tool.function.name === "shell")) {
       const call = { name: "shell", arguments: JSON.stringify({ command, description: "test" }) };
       delta = { tool_calls: [{ index: 0, id: "call_1", type: "function", function: call }] };

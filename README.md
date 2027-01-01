@@ -21,7 +21,7 @@ Add the package to `~/.config/opencode/opencode.json`, and to `~/.config/opencod
 
 Then run `/gate-model` in the TUI and pick a model, or `Off`.
 
-Options, in the object form of the plugin entry: `model` (`providerID/modelID`, used until one is picked) and `timeoutMs` (default 45000).
+Options, in the object form of the plugin entry: `model` (`providerID/modelID`, used until one is picked), `timeoutMs` (default 45000) and `temperature` (default 0; `null` leaves the provider's default, for models that reject the parameter). The temperature is sent through a `command-gate` variant that the plugin adds to the chosen model.
 
 From a checkout instead: run `make build` and use the checkout's path as the plugin entry.
 

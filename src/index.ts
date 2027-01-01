@@ -1,19 +1,40 @@
 import type { Plugin } from "@opencode/plugin";
-import { classifier } from "./classifier.js";
+import { classifier, parseModel } from "./classifier.js";
 import { Gate } from "./rpc.js";
+
+const VARIANT = "command-gate";
 
 const plugin: Plugin.Plugin = {
   id: "command-gate",
   async setup(ctx) {
-    const options = ctx.options as { model?: string; timeoutMs?: number };
-    const classify = classifier(
-      async (model, prompt) => (await ctx.experimental.generate.text({ model, prompt })).text,
-      options.timeoutMs ?? 45_000,
-    );
+    const options = ctx.options as { model?: string; timeoutMs?: number; temperature?: number | null };
+    const temperature = options.temperature === undefined ? 0 : options.temperature;
     const current = async () => {
       const stored = await ctx.storage.get("model");
       return typeof stored === "string" && stored ? stored : (options.model ?? "");
     };
+
+    // generate.text takes no temperature, so it travels as a variant of the classifier model
+    let target = parseModel(await current());
+    const transform =
+      temperature === null
+        ? undefined
+        : await ctx.model.transform((editor) => {
+            if (!target || !editor.get(target.providerID, target.id)) return;
+            editor.update(target.providerID, target.id, (model) => {
+              const variant = { id: VARIANT, body: { temperature } } as unknown as NonNullable<typeof model.variants>[number];
+              model.variants = [...(model.variants ?? []).filter((item) => item.id !== VARIANT), variant];
+            });
+          });
+
+    const classify = classifier(async (model, prompt) => {
+      if (temperature === null) return (await ctx.experimental.generate.text({ model, prompt })).text;
+      if (model.providerID !== target?.providerID || model.id !== target.id) {
+        target = model;
+        await ctx.model.reload();
+      }
+      return (await ctx.experimental.generate.text({ model: { ...model, variant: VARIANT }, prompt })).text;
+    }, options.timeoutMs ?? 45_000);
 
     const rpc = await ctx.rpc.register(Gate, {
       get: async () => ({ model: await current() }),
@@ -35,6 +56,7 @@ const plugin: Plugin.Plugin = {
     return async () => {
       await hook.dispose();
       await rpc.dispose();
+      await transform?.dispose();
     };
   },
 };
