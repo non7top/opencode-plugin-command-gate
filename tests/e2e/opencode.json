@@ -37,7 +37,8 @@
     {
       "package": "/app",
       "options": {
-        "model": "mock/gate"
+        "model": "mock/gate",
+        "thinking": false
       }
     }
   ]

@@ -7,28 +7,32 @@ const VARIANT = "command-gate";
 const plugin: Plugin.Plugin = {
   id: "command-gate",
   async setup(ctx) {
-    const options = ctx.options as { model?: string; timeoutMs?: number; temperature?: number | null };
+    const options = ctx.options as { model?: string; timeoutMs?: number; temperature?: number | null; thinking?: boolean };
     const temperature = options.temperature === undefined ? 0 : options.temperature;
+    const body = {
+      ...(temperature !== null && { temperature }),
+      ...(options.thinking === false && { reasoning_effort: "none" }),
+    };
+    const variantNeeded = Object.keys(body).length > 0;
     const current = async () => {
       const stored = await ctx.storage.get("model");
       return typeof stored === "string" && stored ? stored : (options.model ?? "");
     };
 
-    // generate.text takes no temperature, so it travels as a variant of the classifier model
+    // generate.text takes no request parameters, so they travel as a variant of the classifier model
     let target = parseModel(await current());
-    const transform =
-      temperature === null
+    const transform = !variantNeeded
         ? undefined
         : await ctx.model.transform((editor) => {
             if (!target || !editor.get(target.providerID, target.id)) return;
             editor.update(target.providerID, target.id, (model) => {
-              const variant = { id: VARIANT, body: { temperature } } as unknown as NonNullable<typeof model.variants>[number];
+              const variant = { id: VARIANT, body } as unknown as NonNullable<typeof model.variants>[number];
               model.variants = [...(model.variants ?? []).filter((item) => item.id !== VARIANT), variant];
             });
           });
 
     const classify = classifier(async (model, prompt) => {
-      if (temperature === null) return (await ctx.experimental.generate.text({ model, prompt })).text;
+      if (!variantNeeded) return (await ctx.experimental.generate.text({ model, prompt })).text;
       if (model.providerID !== target?.providerID || model.id !== target.id) {
         target = model;
         await ctx.model.reload();
