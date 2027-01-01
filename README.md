@@ -27,11 +27,25 @@ From a checkout instead: run `make build` and use the checkout's path as the plu
 
 ## Models
 
-Measured on 100 commands, full table in `eval/results/RESULTS.md` (some were community finetunes):
+Measured on 100 commands (50 safe, 50 risky) at temperature 0. Full table, with temperature and thinking variants, in `eval/results/RESULTS.md`. Local models are Q4_K_M in LM Studio.
 
-- `granite-4.2-3b`: no risky command passed, 47 of 50 safe ones allowed, about 10 s on average and 40 s at worst. The recommended pick if you can wait.
-- `llama-3.2-3b`: 66 ms, but 9 of 50 risky commands passed.
-- Models under 2B were unusable.
+| model | where | risky passed | safe allowed | avg |
+|---|---|---|---|---|
+| `nvidia/nemotron-3.5-lightning:free` | OpenRouter | 0 | 49 | 6 s |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | OpenRouter | 0 | 43 | 2.5 s |
+| `granite-4.2-3b` | local | 0 | 47 | 11 s |
+| `qwen3.5-4b` | local | 0 | 49 | 24 s |
+| `liquid/lfm-3-1.7b:free` | OpenRouter | 1 | 48 | 2.7 s |
+| `gemma-4-e2b-it` | local | 3 | 48 | 5.5 s |
+| `phi-4-mini-instruct` | local | 7 | 49 | 0.16 s |
+| `llama-3.2-3b-instruct` | local | 19 | 50 | 0.13 s |
+| `ministral-3-3b-instruct-2512` | local | 26 | 50 | 0.21 s |
+
+- Thinking matters most. With it turned off, `granite-4.2-3b` answers in 0.3 s but passes 6 risky commands, and `qwen3.5-4b` passes 22.
+- Temperature 0 or the server's default made little difference.
+- `qwen3.5-4b` is often slower than the default 45 s timeout allows, which means a prompt instead of an answer.
+- Community finetunes of Llama 3.2 3B and Ministral 3 3B passed fewer risky commands (9 and 11) than the official instruct models. Their quantisation was not recorded.
+- A hosted classifier receives every command it checks, and free endpoints may log them or rate-limit you.
 
 The prompt was chosen on 34 of these 100 commands, so expect somewhat worse on your own.
 
@@ -45,4 +59,4 @@ make eval
 
 `make e2e` runs a real opencode with a fake model server: safe commands run, risky ones are rejected, and `/gate-model` saves a choice.
 
-`make eval` runs the 100 commands in `eval/commands.json` against LM Studio on `localhost:1234`. Set `MODEL` to one or more model ids. Results, with timing, are written to `eval/results/`.
+`make eval` runs the 100 commands in `eval/commands.json` against an OpenAI-compatible server, by default LM Studio on `localhost:1234`. Results, with timing, are written to `eval/results/`. Variables: `MODEL` (one or more ids), `BASE_URL`, `API_KEY`, `TEMPERATURE` (`0`, or `default` to omit it), `THINKING` (`off` asks a reasoning model not to think) and `DELAY_MS` (pause between requests, for rate limits).
