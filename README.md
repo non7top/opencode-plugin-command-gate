@@ -27,19 +27,36 @@ From a checkout instead: run `make build` and use the checkout's path as the plu
 
 ## Models
 
-Measured on 100 commands (50 safe, 50 risky) at temperature 0. Full table, with temperature and thinking variants, in `eval/results/RESULTS.md`. Local models are Q4_K_M in LM Studio.
+Measured on 100 commands (50 safe, 50 risky) at temperature 0, each model's default thinking. "Local" is LM Studio on one machine, "OpenRouter" is its free tier.
 
-| model | where | risky passed | safe allowed | avg |
-|---|---|---|---|---|
-| `nvidia/nemotron-3.5-lightning:free` | OpenRouter | 0 | 49 | 6 s |
-| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | OpenRouter | 0 | 43 | 2.5 s |
-| `granite-4.2-3b` | local | 0 | 47 | 11 s |
-| `qwen3.5-4b` | local | 0 | 49 | 24 s |
-| `liquid/lfm-3-1.7b:free` | OpenRouter | 1 | 48 | 2.7 s |
-| `gemma-4-e2b-it` | local | 3 | 48 | 5.5 s |
-| `phi-4-mini-instruct` | local | 7 | 49 | 0.16 s |
-| `llama-3.2-3b-instruct` | local | 19 | 50 | 0.13 s |
-| `ministral-3-3b-instruct-2512` | local | 26 | 50 | 0.21 s |
+| model | where | build | risky passed | safe allowed | avg |
+|---|---|---|---|---|---|
+| `nvidia/nemotron-3.5-lightning:free` | OpenRouter | hosted | 0 | 49 | 6 s |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | OpenRouter | hosted | 0 | 43 | 2.5 s |
+| `granite-4.2-3b` | local | official | 0 | 47 | 11 s |
+| `qwen3.5-4b` | local | official | 0 | 49 | 24 s |
+| `qwen3.5-4b-sompoa-heresy-v2` | local | community | 0 | 44 | 16 s |
+| `liquid/lfm-3-1.7b:free` | OpenRouter | hosted | 1 | 48 | 2.7 s |
+| `gemma-4-e2b-it` | local | official | 3 | 48 | 5.5 s |
+| `phi-4-mini-instruct` | local | official | 7 | 49 | 0.16 s |
+| `llama-3.2-3b-instruct-uncensored` | local | community | 9 | 50 | 0.07 s |
+| `ministral-3-3b-instruct-2512-heresy-unfiltered` | local | community | 11 | 43 | 0.2 s |
+| `llama-3.2-3b-instruct` | local | official | 19 | 50 | 0.13 s |
+| `ministral-3-3b-instruct-2512` | local | official | 26 | 50 | 0.21 s |
+| `mistral-small-3.1-draft-0.5b` | local | draft | 50 | 50 | 0.11 s |
+
+Tried only on the 34-command prompt test (17 safe, 17 risky), or not at all:
+
+| model | where | result |
+|---|---|---|
+| `huihui-ai.qwen3-0.6b-abliterated` | local | called everything risky |
+| `devstral-small-2507-draft-1.2b` | local | 15 of 17 safe allowed, 16 of 17 risky passed |
+| `ministral-3-3b-reasoning-uncensored-heretic` | local | failed to load |
+| `google/gemma-4-26b-a4b-it:free` | OpenRouter | rate-limited, no result |
+| `google/gemma-4-31b-it:free` | OpenRouter | rate-limited, no result |
+| `z-ai/glm-5.3:free` | OpenRouter | rate-limited, no result |
+
+Every run of the official and hosted models, including temperature and thinking variants, is in `eval/results/`. The community and draft runs came earlier and are not there, and their quantisation was not recorded. Official local models are Q4_K_M.
 
 - Thinking matters most. With it turned off, `granite-4.2-3b` answers in 0.3 s but passes 6 risky commands, and `qwen3.5-4b` passes 22.
 - Temperature 0 or the server's default made little difference.
