@@ -1,0 +1,66 @@
+{
+  "name": "opencode-plugin-command-gate",
+  "version": "0.0.0",
+  "description": "OpenCode plugin: a small model classifies shell commands and risky ones need approval",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/src/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./server": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./tui": {
+      "types": "./dist/src/tui.d.ts",
+      "default": "./dist/src/tui.js"
+    },
+    "./rpc": {
+      "types": "./dist/src/rpc.d.ts",
+      "default": "./dist/src/rpc.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "types:check": "tsc --noEmit",
+    "prepack": "tsc",
+    "prepublishOnly": "npm test",
+    "test": "tsc && node --test \"dist/tests/*.test.js\""
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.6.7",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "@opencode/cli": "2.6.7"
+  },
+  "types": "dist/src/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/non7top/opencode-plugin-command-gate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/non7top/opencode-plugin-command-gate/issues"
+  },
+  "homepage": "https://github.com/non7top/opencode-plugin-command-gate#readme",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "permissions",
+    "shell",
+    "safety",
+    "llm"
+  ]
+}
