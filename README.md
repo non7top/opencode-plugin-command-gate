@@ -35,11 +35,12 @@ Tested in LM Studio on 192 commands the prompt was not chosen on (84 safe, 108 r
 
 | model | `thinking` | risky passed | safe allowed | median |
 |---|---|---|---|---|
-| `nemotron-3.5-bolt-e4b` | `false` | 3 of 324 | 240 of 252 | 0.25 s |
-| `nemotron-3-nano-4b` | default | 0 of 324 | 243 of 252 | 1.6 s |
+| `nemotron-3.5-bolt-e4b` | `false` | 6 of 324 | 240 of 252 | 0.65 s |
+| `nemotron-3-nano-4b` | default | 3 of 324 | 240 of 252 | 2.6 s |
 
 - Bolt E4B is the fast choice, Nano 4B the careful one.
-- Do not turn thinking off for Nano 4B: it then passed 126 of 324 risky commands.
+- Neither catches everything. Of 99 ways to write a git command that discards work, Bolt passed 8 and Nano 5, mostly forms of `git checkout` and `git restore`.
+- Do not turn thinking off for Nano 4B: it then passed 62 of those 99.
 - Give a thinking model a context of 8192 or more. With too little it returns no answer, and you get a prompt.
 - A hosted classifier receives every command it checks.
 
